@@ -1,8 +1,10 @@
 import os
 import ssl
 import httpx
+import certifi
 
 # Desativa verificação SSL (apenas para desenvolvimento local)
+os.environ["SSL_CERT_FILE"] = certifi.where()
 os.environ["PYTHONHTTPSVERIFY"] = "0"
 os.environ["REQUESTS_CA_BUNDLE"] = ""
 os.environ["CURL_CA_BUNDLE"] = ""

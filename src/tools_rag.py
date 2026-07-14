@@ -1,11 +1,10 @@
-# RAG sobre o PDF de políticas da loja.
-# Embedding local via sentence-transformers
-
+import os
 from pathlib import Path
+from dotenv import load_dotenv
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_chroma import Chroma
-from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_google_genai import GoogleGenerativeAIEmbeddings
 from langchain_core.tools import tool
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -13,9 +12,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Carregado uma única vez na inicialização do app
 _retriever = None
 
-
 def inicializar_vector_db():
-    """Lê o PDF, cria chunks e monta o banco vetorial com embedding local."""
+    """Lê o PDF, cria chunks e monta o banco vetorial com embedding em nuvem (Google)."""
     global _retriever
     if _retriever is not None:
         return _retriever
@@ -26,18 +24,18 @@ def inicializar_vector_db():
     loader = PyPDFLoader(caminho_pdf)
     docs = loader.load()
 
-    # 2. Divisão em chunks
+    # 2. Divisão em chunks menores
     splitter = RecursiveCharacterTextSplitter(
-        chunk_size=1000,
-        chunk_overlap=150,
+        chunk_size=500,
+        chunk_overlap=50,
     )
     chunks = splitter.split_documents(docs)
 
-    # 3. Embedding
-    embedding = HuggingFaceEmbeddings(
-        model_name="sentence-transformers/all-MiniLM-L6-v2",
-        model_kwargs={"device": "cpu"},
-        encode_kwargs={"normalize_embeddings": True},
+    # 3. Embedding (Usando a API do Google que já está liberada na sua rede)
+    chave_google = os.getenv("GOOGLE_API_KEY")
+    embedding = GoogleGenerativeAIEmbeddings(
+        model="models/embedding-001",
+        google_api_key=chave_google
     )
 
     # 4. Criação do vector store em memória
@@ -46,7 +44,8 @@ def inicializar_vector_db():
         embedding=embedding,
     )
 
-    _retriever = vector_store.as_retriever(search_kwargs={"k": 3})
+    # Retorna 4 fragmentos para garantir bastante contexto em português
+    _retriever = vector_store.as_retriever(search_kwargs={"k": 4})
     return _retriever
 
 
