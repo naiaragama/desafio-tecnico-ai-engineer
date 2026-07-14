@@ -95,16 +95,17 @@ def inicializar_agente():
         input_messages_key="input",
         history_messages_key="chat_history",
     )
-
+    
     return agente_com_memoria
 
 
-# ---------------------------------------------------------------------------
-# Teste local
-# ---------------------------------------------------------------------------
-
+# 4. Bloco de Teste Local
 if __name__ == "__main__":
+ 
     agente = inicializar_agente()
+    
+    # Simulando uma pergunta
     pergunta = "Quais guitarras vocês têm disponíveis? Tem alguma em promoção?"
+    
     resposta = agente.invoke({"input": pergunta})
-    print("\nResposta:\n", resposta["output"])
+    print("\nResumo da resposta do agente:\n", resposta["output"])
